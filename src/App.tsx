@@ -3,6 +3,8 @@ import { SearchForm } from './features/search/Search';
 import { measureName, type Units } from './features/search/units';
 import { useGetWeather } from './features/search/useGetWeather';
 import { WeatherResult } from './features/weather-result/WeatherResult';
+import type { SavedLocation } from './features/search/get-weather';
+import { SavedLocation as SaviedLocationComponent } from './features/weather-result/SavedLocations';
 
 /**
  * Placeholder starting point.
@@ -25,8 +27,17 @@ export function App() {
     cityName: '',
     measureUnit: 'metric',
   });
+  const [savedLocations, setSavedLocations] = useState<SavedLocation[]>([]);
 
   const { weather, loadingWeather, isWeatherError, errorMessage } = useGetWeather(searchFormData);
+
+  const handleAddLocation = () => {
+    if (weather !== null) {
+      if (!savedLocations.some((location) => location.id === weather.id)) {
+        setSavedLocations([...savedLocations, weather]);
+      }
+    }
+  };
 
   return (
     <main>
@@ -40,6 +51,7 @@ export function App() {
           setMeasureUnit={setMeasureUnit}
           setSearchFormData={setSearchFormData}
         />
+        <button onClick={handleAddLocation}>Save</button>
       </div>
       <div>
         <WeatherResult
@@ -47,6 +59,10 @@ export function App() {
           loadingWeather={loadingWeather}
           weather={weather}
           errorMessage={errorMessage}
+        />
+        <SaviedLocationComponent
+          savedLocations={savedLocations}
+          setSavedLocations={setSavedLocations}
         />
       </div>
     </main>

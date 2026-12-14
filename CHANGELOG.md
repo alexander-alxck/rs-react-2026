@@ -174,3 +174,28 @@
 - **Concepts explained:** Checking the weather object preserves zero as a valid temperature.
 - **TODO:** Format WeatherResult and address search failure messages and console output.
 - **Skills used:** /review
+
+## 2026-12-14 — Saved locations state
+
+- **Did:** Selected the state management approach for Feature 4.
+- **Options considered:** Compared `useState` and `useReducer` for adding, removing and refreshing individual locations and testing updates in isolation. Reading: `docs/hooks.md`, Basic Hooks and Advanced Hooks.
+- **Decision & justification:** Use `useState` for simplicity.
+- **Concepts explained:** Each saved location has its own request status.
+- **TODO:** Implement and test pure collection updates for adding, removing and refreshing locations.
+- **Skills used:** /explain
+
+## 2026-12-15 — SavedLocations props
+
+- **Did:** Defined the planned props for the saved locations list.
+- **Options considered:** Pass the state setter or an `onRemove` callback. Compared where removal logic lives and which updates the list can request. Reading: `docs/TASK.md`, Feature 4.
+- **Decision & justification:** Pass `savedLocations` and `setSavedLocations` because the list should be able to update the entire collection.
+- **Concepts explained:** The parent owns the state even when a child calls its setter.
+- **TODO:** Render the list independently of search results and implement removal by ID.
+
+## 2026-12-15 — Saved location refresh
+
+- **Did:** Added duplicate checks by ID, removal, and an effect per saved item that refreshes weather using saved coordinates and units. The build and heading smoke test passed.
+- **Options considered:** Pass the setter or an update callback to the item. Run effects in the list or individual items. Reading: `docs/TASK.md` Features 4 and 6 and `docs/hooks.md` Basic Hooks.
+- **Decision & justification:** The student chose an update callback and implemented the effect in each item. Rationale still pending.
+- **Concepts explained:** Immutable replacement by ID preserves order. Async updates can use an outdated list.
+- **TODO:** Check concurrent refreshes, effect dependencies and visible item error states.

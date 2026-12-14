@@ -1,6 +1,5 @@
-import { measureName } from '../search/units';
-
 import type { SavedLocation } from '../search/get-weather';
+import { weatherByUnit } from './util';
 
 export function WeatherResult({
   weather,
@@ -22,15 +21,6 @@ export function WeatherResult({
   }
 
   if (weather?.weather) {
-    return (
-      <div>
-        <div>
-          {weather?.units === measureName[0]
-            ? `${weather?.weather?.tempC.toFixed(1)}°C`
-            : `${((weather?.weather?.tempC * 9) / 5 + 32)?.toFixed(1)}°F`}{' '}
-          {weather?.name}
-        </div>
-      </div>
-    );
+    return <div>{weatherByUnit(weather)}</div>;
   }
 }
