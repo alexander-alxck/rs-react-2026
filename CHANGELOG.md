@@ -84,3 +84,93 @@
 - **Decision & justification:** Use a list of values because the state only needs `metric` and `imperial`. Derive the labels from those values.
 - **Concepts explained:** `as const` preserves the literal values, and indexed access derives the union of array elements. Each radio updates the selected value in the parent.
 - **TODO:** Choose a weather data source for Feature 3 and connect form submission to the weather request.
+
+## 2026-12-12 — Weather data source
+
+- **Did:** Selected the weather data source for Feature 3.
+- **Options considered:** Open-Meteo, another public API without a key, or local mock data. Reading: `docs/TASK.md`, Feature 3 and API FAQ.
+- **Decision & justification:** I chose Open-Meteo because it is easy to use, requires no API key for this project, and lets me use real weather data without preparing local mock data.
+- **Concepts explained:** Geocoding finds matching locations by name. The weather API uses coordinates to retrieve current conditions.
+- **TODO:** Inspect geocoding responses for a matching city and a search with no matches.
+
+## 2026-12-13 — Geocoding response types
+
+- **Did:** Inspected matching and no-match responses and defined `GeocodingLocation` and `GeocodingResponse`. TypeScript passed.
+- **Options considered:** Checked whether a search with no matches returned an empty array or omitted `results`.
+- **Decision & justification:** Made `results` optional because the no-match response contained only `generationtime_ms`.
+- **Concepts explained:** An optional array property can be absent even when the response object exists.
+- **TODO:** Implement the city lookup and handle a response with no matches.
+
+## 2026-12-13 — City lookup
+
+- **Did:** Implemented `getGeocodingLocation` with an encoded city name, an HTTP status check, and a separate error for no matches. TypeScript and lint passed.
+- **Options considered:** Compare the optional array length with zero or check its truthiness directly.
+- **Decision & justification:** Check the length directly because both zero and an absent length are falsy.
+- **Concepts explained:** Optional chaining returns `undefined` when `results` is missing. An HTTP success can still have no matching cities.
+- **TODO:** Decide how to handle multiple matches before requesting current weather.
+
+## 2026-12-14 — Temperature units for requests and storage
+
+- **Did:** Decided how to handle temperature units when fetching and saving weather.
+- **Options considered:** Always request Celsius or request the selected units and convert Fahrenheit to Celsius before saving. Compared both approaches with Features 3 and 4 in `docs/TASK.md`.
+- **Decision & justification:** Request the selected units and convert Fahrenheit to Celsius before saving because `tempC` must store the temperature in Celsius.
+- **Concepts explained:** `current_units` identifies the units of the values in `current`.
+- **TODO:** Complete `MeteoResponse` for the current weather fields and their units.
+
+## 2026-12-14 — Multiple city matches
+
+- **Did:** Decided which location to use when a city search returns several matches.
+- **Options considered:** Use the first match automatically or let the user choose a location.
+- **Decision & justification:** Use the first match automatically because I expect it to be the city the user most likely meant.
+- **Concepts explained:** Several cities can share the same name, so an exact name match alone cannot confirm which one the user meant.
+- **TODO:** Pass the first match's coordinates and the selected units to the weather request.
+
+## 2026-12-14 — City search and weather lookup
+
+- **Did:** Connected geocoding to the weather request in `getWeather`. The result includes the selected units, a numeric Celsius temperature, weather code, and fetch timestamp. TypeScript, lint, and formatting checks passed.
+- **Options considered:** Include the temperature symbol in the stored value or add it when rendering the result.
+- **Decision & justification:** Add the unit symbol when rendering so `tempC` stays numeric as required by `SavedLocation`.
+- **Concepts explained:** The fetch timestamp records when the app received the weather data. The API timestamp describes when the weather conditions apply.
+- **TODO:** Connect form submission to the search effect and handle loading, errors, and stale responses.
+
+## 2026-12-14 — Submitted search state
+
+- **Did:** Planned how form submission will trigger the weather lookup.
+- **Options considered:** Have the effect depend on the live form fields or on a separate snapshot of the submitted values. Reading: `docs/hooks.md`, Basic Hooks (`useEffect`).
+- **Decision & justification:** Store the city and units together in separate state updated by `handleSearchForm` so editing the fields only triggers a search once the form is submitted.
+- **Concepts explained:** The current form values can change while the last submitted search stays the same.
+- **TODO:** Represent the initial state before the first search and pass submitted values from the form to the parent.
+
+## 2026-12-14 — Search effect ownership
+
+- **Did:** Moved the search request effect out of `SearchForm` into `App`, keyed on the submitted search snapshot (`searchFormData`), and began holding the search result in `App` state.
+- **Options considered:** Effect in `SearchForm` (a first reading of Feature 6 as requiring the effect there) vs effect in `App` driven by the submitted snapshot; result/`loading`/`error` held in `App` with `useState`. Reading: `docs/TASK.md` Features 3 and 6, `docs/hooks.md` Basic Hooks (`useEffect`).
+- **Decision & justification:** Keep the effect in `App` because the data it produces is needed by a component at the `App` level; hold the result, `loading`, and `error` in `App` with `useState`.
+- **Concepts explained:** Feature 6 constrains that requests run through `useEffect`, not which component contains the effect. An async function declared inside an effect must be invoked, otherwise the request never runs. `getWeather` reports failures by throwing, so an effect that discards the promise leaves an unhandled rejection.
+- **TODO:** Choose the mechanism for discarding stale responses (ignore flag in cleanup vs `AbortController`) and justify it; then invoke the request, catch errors, and drive `loading`/`error`.
+- **Skills used:** /explain
+
+## 2026-12-14 — Cancel obsolete weather searches
+
+- **Options considered:** Ignore stale responses with a local flag or cancel the requests with `AbortController`.
+- **Decision & justification:** Use `AbortController` to cancel the previous request and handle cancellation separately from request failures.
+- **Did:** Passed the signal to both fetches and guarded result, error, and loading updates after cancellation. TypeScript and formatting checks passed. Lint reported two function-length warnings and no errors.
+- **TODO:** Verify cancellation in the browser with two searches submitted in quick succession.
+
+## 2026-12-14 — Weather search hook
+
+- **Did:** Extracted the weather request state and effect into `useGetWeather`. TypeScript and formatting passed. Lint reported one function length warning in the hook.
+- **Options considered:** Extract the weather request into a custom hook or extract the results UI into a component. Reading: `docs/hooks.md`, Custom Hooks.
+- **Decision & justification:** Extract the weather request hook first because `App` has accumulated several hooks.
+- **Concepts explained:** The hook receives the submitted search and exposes the result, loading state, and error state.
+- **Verification:** The student reported that the refactored search works.
+- **Follow-up:** Added an early exit for an empty city before starting the request. TypeScript, lint, and formatting passed without the previous function length warning.
+
+## 2026-12-14 — Temperature display review
+
+- **Did:** Checked the weather guard and one-decimal display in both units. TypeScript, lint and the heading smoke test passed.
+- **Options considered:** Round the displayed temperature to one or two decimal places. Reading: `docs/TASK.md`, Features 3 and 4.
+- **Decision & justification:** Display one decimal place and append the unit at render time to keep `tempC` numeric.
+- **Concepts explained:** Checking the weather object preserves zero as a valid temperature.
+- **TODO:** Format WeatherResult and address search failure messages and console output.
+- **Skills used:** /review

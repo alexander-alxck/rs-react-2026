@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { SearchForm } from './features/search/Search';
 import { measureName, type Units } from './features/search/units';
+import { useGetWeather } from './features/search/useGetWeather';
+import { WeatherResult } from './features/weather-result/WeatherResult';
 
 /**
  * Placeholder starting point.
@@ -10,11 +12,21 @@ import { measureName, type Units } from './features/search/units';
  * assistant, and build it in small, understood steps. Replace this component as
  * you go, and record each decision in CHANGELOG.md.
  */
+
+export type SearchFormData = {
+  cityName: string;
+  measureUnit: Units;
+};
+
 export function App() {
   const [search, setSearch] = useState('');
   const [measureUnit, setMeasureUnit] = useState<Units>(measureName[0]);
+  const [searchFormData, setSearchFormData] = useState<SearchFormData>({
+    cityName: '',
+    measureUnit: 'metric',
+  });
 
-  // results of search sortd with the resulting saved location
+  const { weather, loadingWeather, isWeatherError, errorMessage } = useGetWeather(searchFormData);
 
   return (
     <main>
@@ -26,9 +38,17 @@ export function App() {
           setSearch={setSearch}
           measureUnit={measureUnit}
           setMeasureUnit={setMeasureUnit}
+          setSearchFormData={setSearchFormData}
         />
       </div>
-      <div>results area</div>
+      <div>
+        <WeatherResult
+          isWeatherError={isWeatherError}
+          loadingWeather={loadingWeather}
+          weather={weather}
+          errorMessage={errorMessage}
+        />
+      </div>
     </main>
   );
 }
