@@ -11,13 +11,13 @@ export type GeocodingResponse = {
   generationtime_ms: number;
 };
 
-const GEOCODING_URL = 'https://geocoding-api.open-meteo.com/v1';
+export const GEOCODING_URL = 'https://geocoding-api.open-meteo.com/v1/search';
 
 export const getGeocodingLocation = async (
   cityName: string,
   signal: AbortSignal,
 ): Promise<GeocodingResponse> => {
-  const url = `${GEOCODING_URL}/search?name=${encodeURIComponent(cityName)}`;
+  const url = `${GEOCODING_URL}?name=${encodeURIComponent(cityName)}`;
 
   const response = await fetch(url, { signal: signal });
 

@@ -22,7 +22,7 @@ type MeteoFail = {
 
 export type MeteoResponse = MeteoSuccess | MeteoFail;
 
-const baseOpenMeteoURL = 'https://api.open-meteo.com';
+export const baseOpenMeteoURL = 'https://api.open-meteo.com/v1/forecast';
 
 export const getOpenMeteo = async (
   latitude: number,
@@ -30,7 +30,7 @@ export const getOpenMeteo = async (
   unitsType: Units,
   signal: AbortSignal,
 ) => {
-  const url = `${baseOpenMeteoURL}/v1/forecast?latitude=${latitude}&longitude=${longitude}&current=temperature_2m,weather_code&temperature_unit=${unitsType === 'metric' ? 'celsius' : 'fahrenheit'}`;
+  const url = `${baseOpenMeteoURL}/?latitude=${latitude}&longitude=${longitude}&current=temperature_2m,weather_code&temperature_unit=${unitsType === 'metric' ? 'celsius' : 'fahrenheit'}`;
 
   const response = await fetch(url, { signal: signal });
 

@@ -199,3 +199,15 @@
 - **Decision & justification:** The student chose an update callback and implemented the effect in each item. Rationale still pending.
 - **Concepts explained:** Immutable replacement by ID preserves order. Async updates can use an outdated list.
 - **TODO:** Check concurrent refreshes, effect dependencies and visible item error states.
+
+## 2026-12-15 — Test planning
+
+- **Did:** Reviewed the heading smoke test and identified search and saved-list scenarios. Installed MSW for Node and verified the existing smoke test.
+- **Options considered:** Vitest fetch mocks or MSW. Reading: Testing strategy in `docs/README.md`.
+- **Decision & justification:** Use MSW for more advanced control over network requests. Start with successful search, removal and duplicate prevention (1, 5, 6).
+- **Concepts explained:** Assert visible results and loading transitions instead of internal setter calls.
+- **TODO:** Cover removal and duplicate prevention, then measure coverage again.
+- **Skills used:** /test-ideas, /debug-coach
+- **Follow-up:** MSW returned the expected weather. The search assertion failed because its text matcher was case-sensitive.
+- **Verification:** After the case-insensitive matcher change, both tests passed locally. Coverage reached 59.23% statements, 34.61% branches, 51.42% functions and 59.67% lines.
+- **2026-12-16 verification:** Removal, duplicate prevention and refresh tests now pass locally. The refresh test overrides the MSW forecast response after saving. All five tests passed with 83.84% statement, 51.92% branch, 94.28% function and 83.06% line coverage.
