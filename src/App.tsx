@@ -1,3 +1,11 @@
+import { useState } from 'react';
+import { SearchForm } from './features/search/Search';
+import { measureName, type Units } from './features/search/units';
+import { useGetWeather } from './features/search/useGetWeather';
+import { WeatherResult } from './features/weather-result/WeatherResult';
+import type { SavedLocation } from './features/search/get-weather';
+import { SavedLocation as SaviedLocationComponent } from './features/weather-result/SavedLocations';
+
 /**
  * Placeholder starting point.
  *
@@ -6,15 +14,57 @@
  * assistant, and build it in small, understood steps. Replace this component as
  * you go, and record each decision in CHANGELOG.md.
  */
+
+export type SearchFormData = {
+  cityName: string;
+  measureUnit: Units;
+};
+
 export function App() {
+  const [search, setSearch] = useState('');
+  const [measureUnit, setMeasureUnit] = useState<Units>(measureName[0]);
+  const [searchFormData, setSearchFormData] = useState<SearchFormData>({
+    cityName: '',
+    measureUnit: 'metric',
+  });
+  const [savedLocations, setSavedLocations] = useState<SavedLocation[]>([]);
+
+  const { weather, loadingWeather, isWeatherError, errorMessage } = useGetWeather(searchFormData);
+
+  const handleAddLocation = () => {
+    if (weather !== null) {
+      if (!savedLocations.some((location) => location.id === weather.id)) {
+        setSavedLocations([...savedLocations, weather]);
+      }
+    }
+  };
+
   return (
     <main>
-      <h1>Weather Dashboard — start here</h1>
-      <p>
-        Open <code>TASK.md</code> for the requirements, then work through them with your AI
-        assistant as a coach (see <code>CLAUDE.md</code>). Log every decision in{' '}
-        <code>CHANGELOG.md</code>.
-      </p>
+      <h1>Weather Dashboard</h1>
+      <div>
+        search area
+        <SearchForm
+          search={search}
+          setSearch={setSearch}
+          measureUnit={measureUnit}
+          setMeasureUnit={setMeasureUnit}
+          setSearchFormData={setSearchFormData}
+        />
+        <button onClick={handleAddLocation}>Save</button>
+      </div>
+      <div>
+        <WeatherResult
+          isWeatherError={isWeatherError}
+          loadingWeather={loadingWeather}
+          weather={weather}
+          errorMessage={errorMessage}
+        />
+        <SaviedLocationComponent
+          savedLocations={savedLocations}
+          setSavedLocations={setSavedLocations}
+        />
+      </div>
     </main>
   );
 }
