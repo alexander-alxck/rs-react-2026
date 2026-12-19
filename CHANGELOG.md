@@ -211,3 +211,48 @@
 - **Follow-up:** MSW returned the expected weather. The search assertion failed because its text matcher was case-sensitive.
 - **Verification:** After the case-insensitive matcher change, both tests passed locally. Coverage reached 59.23% statements, 34.61% branches, 51.42% functions and 59.67% lines.
 - **2026-12-16 verification:** Removal, duplicate prevention and refresh tests now pass locally. The refresh test overrides the MSW forecast response after saving. All five tests passed with 83.84% statement, 51.92% branch, 94.28% function and 83.06% line coverage.
+
+## 2026-12-16 — Saved location persistence
+
+- **Did:** Defined the responsibilities of App and the planned useLocalStorage hook.
+- **Options considered:** Manage state inside the hook or keep state in App and delegate storage synchronization to the hook. Considered reuse and testing. Reading: docs/hooks.md, Custom Hooks.
+- **Decision & justification:** Keep state in App and use the hook for reading and writing localStorage because I find this approach simpler and reusable.
+- **Concepts explained:** A custom hook can use other React hooks internally.
+- **TODO:** Plan how to restore saved data before the first write and handle missing or invalid values.
+
+## 2026-12-16 — Malformed JSON on startup
+
+- **Did:** Defined the expected behavior when parsing stored data fails.
+- **Options considered:** Call the setter in the catch block or keep the initial state.
+- **Decision & justification:** Skip the setter because App already initializes saved locations to an empty array.
+- **Concepts explained:** JSON.parse throws a SyntaxError for malformed JSON. Valid JSON still needs a shape check.
+- **TODO:** Implement and test the read path before enabling writes.
+
+## 2026-12-16 — When to read saved locations
+
+- **Did:** Selected when to read saved locations.
+- **Options considered:** Read in the state initializer or read in an effect and wait for it before writing. Reading: docs/hooks.md, Basic Hooks.
+- **Decision & justification:** Read during state initialization so saved locations are available immediately.
+- **Concepts explained:** An initializer returns the starting value. Reading in an effect restores the value after the initial render.
+- **TODO:** Verify that the initializer restores valid data and falls back to an empty list for invalid data.
+- **Skills used:** /options
+
+## 2026-12-17 — Saved locations reader
+
+- **Did:** Chose the API for reading saved locations during state initialization.
+- **Options considered:** A dedicated readSavedLocations function or a generic reader that accepts a key and a validator. Reading: docs/hooks.md, Custom Hooks.
+- **Decision & justification:** Use readSavedLocations because the app has no current need for a generic reader.
+- **Concepts explained:** A dedicated reader can validate the stored list and supply the empty-list fallback.
+- **TODO:** Finish the validator and connect the reader to the state initializer in App.
+- **Skills used:** /log-decision
+
+## 2026-12-17 — Saved location persistence verification
+
+- **Did:** Connected the saved locations initializer to browser storage. Added a reusable hook that writes the list when its state changes.
+- **Options considered:** See the earlier decisions on state ownership and initialization.
+- **Decision & justification:** See the earlier persistence decisions.
+- **Concepts explained:** Tests that share a storage key must start with an independent storage state.
+- **Verification:** The student reported that persistence worked in the browser. The production build passed. The refresh test passed in isolation and failed in the full suite because it restored a city from a previous test.
+- **Follow-up:** Clearing the saved locations key after each test restored isolation. The production build and all five tests passed. Coverage was 79.35% statements, 30.10% branches, 90% functions and 78.52% lines.
+- **TODO:** Add persistence tests and recheck the coverage thresholds.
+- **2026-12-20 verification:** Added tests for restoring saved locations and recovering from malformed JSON. All seven tests passed. Coverage reached 85.16% statements, 65.59% branches, 95% functions and 84.56% lines.

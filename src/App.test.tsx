@@ -4,6 +4,8 @@ import { App } from './App';
 import { server } from './mocks/node';
 import { http, HttpResponse } from 'msw';
 import { baseOpenMeteoURL } from './features/search/open-meteo';
+import type { SavedLocation } from './features/search/get-weather';
+import { SAVED_LOCATIONS_KEY } from './hooks/useLocalStorage';
 
 // Smoke test — proves the Vitest + RTL + jsdom + jest-dom setup works.
 // Replace / expand with real behavior tests as you build the app (see TASK.md, Feature 8).
@@ -78,5 +80,35 @@ describe('App', () => {
     );
     await user.click(screen.getByRole('button', { name: /refresh/i }));
     expect(await screen.findByText(/25\.0°C/)).toBeInTheDocument();
+  });
+
+  it('restores saved locations from localStorage', () => {
+    const savedLocation: SavedLocation[] = [
+      {
+        id: '625144',
+        name: 'Minsk',
+        latitude: 53.90019,
+        longitude: 27.56653,
+        units: 'metric',
+        weather: { tempC: 20, code: 3, fetchedAt: 1797719792069 },
+        status: 'success',
+      },
+    ];
+
+    localStorage.setItem(SAVED_LOCATIONS_KEY, JSON.stringify(savedLocation));
+
+    render(<App />);
+
+    expect(screen.getByText(/minsk/i)).toBeInTheDocument();
+    expect(screen.getByText(/20\.0°C/)).toBeInTheDocument();
+  });
+
+  it('handles invalid JSON in localStorage', () => {
+    localStorage.setItem(SAVED_LOCATIONS_KEY, "{id: '625144',");
+
+    render(<App />);
+
+    expect(screen.getByText(/weather dashboard/i)).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /remove/i })).toBeNull();
   });
 });

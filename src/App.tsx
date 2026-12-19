@@ -3,8 +3,8 @@ import { SearchForm } from './features/search/Search';
 import { measureName, type Units } from './features/search/units';
 import { useGetWeather } from './features/search/useGetWeather';
 import { WeatherResult } from './features/weather-result/WeatherResult';
-import type { SavedLocation } from './features/search/get-weather';
 import { SavedLocation as SaviedLocationComponent } from './features/weather-result/SavedLocations';
+import { readSavedLocations, SAVED_LOCATIONS_KEY, useLocalStorage } from './hooks/useLocalStorage';
 
 /**
  * Placeholder starting point.
@@ -27,7 +27,8 @@ export function App() {
     cityName: '',
     measureUnit: 'metric',
   });
-  const [savedLocations, setSavedLocations] = useState<SavedLocation[]>([]);
+  const [savedLocations, setSavedLocations] = useState(readSavedLocations);
+  useLocalStorage(SAVED_LOCATIONS_KEY, savedLocations);
 
   const { weather, loadingWeather, isWeatherError, errorMessage } = useGetWeather(searchFormData);
 
