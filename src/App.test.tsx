@@ -2,7 +2,7 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { App } from './App';
 import { server } from './mocks/node';
-import { http, HttpResponse } from 'msw';
+import { delay, http, HttpResponse } from 'msw';
 import { baseOpenMeteoURL } from './features/search/open-meteo';
 import type { SavedLocation } from './features/search/get-weather';
 import { SAVED_LOCATIONS_KEY } from './hooks/useLocalStorage';
@@ -110,5 +110,70 @@ describe('App', () => {
 
     expect(screen.getByText(/weather dashboard/i)).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /remove/i })).toBeNull();
+  });
+
+  it('shows error when refreshing a saved location', async () => {
+    const user = userEvent.setup();
+
+    render(<App />);
+
+    await user.type(screen.getByRole('textbox'), 'minsk');
+    await user.click(screen.getByRole('button', { name: /search/i }));
+    expect(await screen.findByText(/minsk/i)).toHaveTextContent(/20/);
+    await user.click(screen.getByRole('button', { name: /save/i }));
+
+    server.use(
+      http.get(baseOpenMeteoURL, () =>
+        HttpResponse.json({ error: true, reason: 'Server error' }, { status: 500 }),
+      ),
+    );
+
+    await user.click(screen.getByRole('button', { name: /refresh/i }));
+    expect(await screen.findByText(/server error/i)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /refresh/i })).toBeEnabled();
+  });
+
+  it('removes a saved location while refreshing', async () => {
+    const user = userEvent.setup();
+
+    render(<App />);
+
+    await user.type(screen.getByRole('textbox'), 'minsk');
+    await user.click(screen.getByRole('button', { name: /search/i }));
+    expect(await screen.findByText(/minsk/i)).toHaveTextContent(/20/);
+    await user.click(screen.getByRole('button', { name: /save/i }));
+
+    server.use(
+      http.get(baseOpenMeteoURL, async () => {
+        await delay(500);
+        return HttpResponse.json({
+          current_units: {
+            time: 'iso8601',
+            interval: 'seconds',
+            temperature_2m: '°C',
+            weather_code: 'wmo code',
+          },
+          current: {
+            time: '2026-12-15T00:30',
+            interval: 900,
+            temperature_2m: 25,
+            weather_code: 0,
+          },
+        });
+      }),
+    );
+
+    await user.click(screen.getByRole('button', { name: /refresh/i }));
+    expect(await screen.findByText(/loading/i)).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /refresh/i })).toBeDisabled();
+
+    await user.click(screen.getByRole('button', { name: /remove/i }));
+    await delay(500);
+    expect(screen.queryByRole('button', { name: /remove/i })).toBeNull();
+    expect(screen.queryByRole('button', { name: /refresh/i })).toBeNull();
+  });
+
+  it('refreshes multiple saved locations independently', () => {
+    // localStorage.getItem
   });
 });

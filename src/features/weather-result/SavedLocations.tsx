@@ -1,3 +1,4 @@
+import { useCallback } from 'react';
 import type { SavedLocation } from '../search/get-weather';
 import { SavedLocationItem } from './SavedLocationItem';
 
@@ -28,17 +29,20 @@ export function SavedLocation({
     setSavedLocations(updated);
   };
 
-  const updateLocation = (location: SavedLocation) => {
-    const updated: SavedLocation[] = savedLocations.map((item) => {
-      if (item.id === location.id) {
-        return location;
-      }
+  const updateLocation = useCallback(
+    (location: SavedLocation) => {
+      setSavedLocations((prev) =>
+        prev.map((item) => {
+          if (item.id === location.id) {
+            return location;
+          }
 
-      return item;
-    });
-
-    setSavedLocations(updated);
-  };
+          return item;
+        }),
+      );
+    },
+    [setSavedLocations],
+  );
 
   return (
     <div>

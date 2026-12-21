@@ -49,13 +49,17 @@ export function SavedLocationItem({
         };
 
         updateLocation(updatedLocation);
-      } catch {
+      } catch (error) {
         if (abortController.signal.aborted) {
           return;
         }
+
+        const message = error instanceof Error ? error.message : 'Unknown error';
+
         const updated: SavedLocation = {
           ...location,
           status: 'error',
+          error: message,
         };
 
         updateLocation(updated);
@@ -65,13 +69,18 @@ export function SavedLocationItem({
     refreshWeather();
 
     return () => abortController.abort();
-  }, [location.status, location.units, location.weather]);
+  }, [location, updateLocation]);
 
   return (
     <div>
-      {weatherByUnit(location)}
+      {location.status === 'success' && weatherByUnit(location)}
+      {location.status === 'loading' && 'Loading'}
+      {location.status === 'error' && location.error}
+      {location.status === 'idle' && 'IDLE'} {location.name}
       <button onClick={() => handleRemove(location.id)}>Remove</button>
-      <button onClick={() => refreshItem(location.id)}>Refresh</button>
+      <button onClick={() => refreshItem(location.id)} disabled={location.status === 'loading'}>
+        Refresh
+      </button>
     </div>
   );
 }

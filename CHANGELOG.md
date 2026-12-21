@@ -256,3 +256,21 @@
 - **Follow-up:** Clearing the saved locations key after each test restored isolation. The production build and all five tests passed. Coverage was 79.35% statements, 30.10% branches, 90% functions and 78.52% lines.
 - **TODO:** Add persistence tests and recheck the coverage thresholds.
 - **2026-12-20 verification:** Added tests for restoring saved locations and recovering from malformed JSON. All seven tests passed. Coverage reached 85.16% statements, 65.59% branches, 95% functions and 84.56% lines.
+
+## 2026-12-20 — Feature 6 refresh review
+
+- **Did:** Reviewed per-city refresh callbacks and effect dependencies.
+- **Options considered:** Compare state snapshots with functional updates and examine callback identity. Reading: docs/hooks.md, Basic Hooks and Advanced Hooks.
+- **Decision & justification:** Use a functional update in updateLocation so Berlin stays in the list when added while Minsk is refreshing.
+- **Concepts explained:** A pending request can retain a previous list and overwrite later changes.
+- **TODO:** Verify concurrent refreshes and deletion during refresh.
+- **Skills used:** /hooks-review
+
+## 2026-12-21 — Refresh callback identity
+
+- **Did:** Selected an approach for passing updateLocation to saved city items.
+- **Options considered:** Keep the callback in the effect dependencies with useCallback or omit it and risk retaining an older closure. Reading: docs/hooks.md, Advanced Hooks.
+- **Decision & justification:** The student chose `useCallback` to prevent `useEffect` from restarting solely because `updateLocation` gets a new reference on re-render.
+- **Concepts explained:** Callback parameters and values captured from the parent scope have different roles in dependency tracking.
+- **TODO:** Verify request counts while typing during a refresh.
+- **Verification:** Added MSW tests for server errors and removal during refresh. The removal test uses a fixed delay. The concurrent refresh test is still an empty placeholder.

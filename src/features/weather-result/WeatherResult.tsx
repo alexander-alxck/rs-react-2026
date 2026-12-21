@@ -21,6 +21,10 @@ export function WeatherResult({
   }
 
   if (weather?.weather) {
-    return <div>{weatherByUnit(weather)}</div>;
+    return (
+      <div>
+        {weatherByUnit(weather)} {weather.name}
+      </div>
+    );
   }
 }
