@@ -1,7 +1,9 @@
+import { Route, Routes } from 'react-router';
 import { Cart } from './components/Cart';
+import { Catalog } from './components/Catalog';
 import { ThemeSwitcher } from './components/ThemeSwitcher';
-import { useCartStore } from './stores/cart-store';
 import { useCatalogStore } from './stores/catalog-store';
+import { Navigation } from './components/Navigation';
 
 /**
  * Placeholder starting point.
@@ -12,19 +14,16 @@ import { useCatalogStore } from './stores/catalog-store';
  * record each decision in CHANGELOG.md.
  */
 export function App() {
-  const addProduct = useCartStore((state) => state.addProduct);
   const products = useCatalogStore((state) => state.products);
 
   return (
     <main>
       <ThemeSwitcher />
-      {products.map((product) => (
-        <div key={product.id} className="product">
-          {product.price}byn {product.title}
-          <button onClick={() => addProduct(product.id)}>Добавить</button>
-        </div>
-      ))}
-      <Cart products={products} />
+      <Navigation />
+      <Routes>
+        <Route path="/" element={<Catalog products={products} />} />
+        <Route path="/cart" element={<Cart products={products} />} />
+      </Routes>
     </main>
   );
 }

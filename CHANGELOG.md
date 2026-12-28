@@ -195,3 +195,56 @@
 - **Options considered:** Manual light/dark selection with or without a system mode.
 - **Decision & justification:** The student dropped the optional mode — «не нужен system». Feature 5 requires light and dark.
 - **Verification:** ThemeType matches the two options. In Chromium, switching dark → light → dark changed the background and text colors in both directions. The starter unit test still fails because it renders App outside ThemeProvider.
+- **Skills used:** /composition-review
+- **Review:** Confirmed the missing provider in the test tree and identified the outdated heading assertion and document attribute lifetime across unmounts.
+
+## 2026-12-29 — Navigation setup
+
+- **Options considered:** React Router, TanStack Router or local view state. Compared URL behavior and hosting setup. Reading: docs/router.md, Basic Routing.
+- **Decision & justification:** Declined by student — asked which option requires the least setup. Choice and rationale pending.
+
+## 2026-12-29 — Navigation after Vercel deployment
+
+- **Did:** Checked the deployed static site. A direct request to /cart returned HTTP 404.
+- **Options considered:** Browser history, hash navigation or local view state. Compared direct links and hosting setup. See docs/router.md, Basic Routing.
+- **Decision & justification:** Declined by student — asked the coach to pick the most advantageous router after deployment. Choice pending.
+
+## 2026-12-29 — Router choice
+
+- **Did:** Recorded the student's choice for navigation.
+- **Options considered:** React Router, TanStack Router or local view state. Compared URL behavior, setup and familiarity. See docs/router.md, Basic Routing.
+- **Decision & justification:** The student chose TanStack Router to learn a new library.
+
+## 2026-12-29 — Route definitions
+
+- **Options considered:** File-based routing with a generated route tree or code-based routing with explicit route definitions.
+- **Decision & justification:** The student chose code-based routing («программную»). The reason for this preference is pending.
+- **TODO:** Sketch the shared layout and child routes.
+
+## 2026-12-29 — Shared layout
+
+- **Did:** Identified the shared and route-specific UI for / and /cart.
+- **Options considered:** Keep elements in the shared layout or render them in the child route.
+- **Decision & justification:** «корзина остается, тема остается, меняется надпись minishop и пропадают товары». Cart and the theme switcher stay visible across navigation.
+- **Concepts explained:** Outlet renders the changing part of the layout.
+- **TODO:** Extract the catalog list and keep product data available to Cart on both routes.
+
+## 2026-12-29 — Switch to React Router
+
+- **Options considered:** React Router declarative routes and TanStack Router code-based and file-based routes. Compared setup and route typing. See docs/router.md, Basic Routing.
+- **Decision & justification:** The student chose React Router for ease and speed of setup — «Проще и быстрее чем Tanstack».
+- **TODO:** Connect the shared layout and child routes.
+
+## 2026-12-29 — BrowserRouter
+
+- **Options considered:** BrowserRouter and HashRouter. Compared URL formats and direct navigation on Vercel. See docs/router.md, Basic Routing.
+- **Did:** The student wrapped App in BrowserRouter inside ThemeProvider.
+- **Decision & justification:** BrowserRouter — «для читабельности роута и простоты настройки с browserrouter».
+- **TODO:** Define the routes and verify direct visits to /cart after configuring the SPA fallback.
+
+## 2026-12-29 — Shared cart during navigation
+
+- **Did:** Verified local navigation between the catalog and cart. The cart retained its contents, but the summary disappeared on the catalog page.
+- **Options considered:** Route-specific cart or a shared parent with an Outlet for the changing content.
+- **Decision & justification:** The student chose Outlet to keep the cart visible while navigating, as planned earlier.
+- **TODO:** Verify the shared view and direct visits after deployment. Unit and E2E strategy remain unresolved (not student's call) — those decisions have not been reached.
