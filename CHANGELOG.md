@@ -188,3 +188,10 @@
 - **Did:** Verified that the provider and switcher compile. The starter test renders App without ThemeProvider and triggers the missing-context error.
 - **Decision & justification:** The student chose ThemeProvider for the effect with [theme] as its dependency. The provider owns the theme state.
 - **TODO:** Connect the CSS variables to the active theme and update the starter test.
+
+## 2026-12-29 — Theme modes
+
+- **Did:** Checked the switcher and stylesheet against Feature 5.
+- **Options considered:** Manual light/dark selection with or without a system mode.
+- **Decision & justification:** The student dropped the optional mode — «не нужен system». Feature 5 requires light and dark.
+- **Verification:** ThemeType matches the two options. In Chromium, switching dark → light → dark changed the background and text colors in both directions. The starter unit test still fails because it renders App outside ThemeProvider.

@@ -8,7 +8,6 @@ export function ThemeSwitcher() {
     <label>
       Тема
       <select value={theme} onChange={(e) => setTheme(e.target.value as ThemeType)}>
-        <option value="system">System</option>
         <option value="light">Light</option>
         <option value="dark">Dark</option>
       </select>

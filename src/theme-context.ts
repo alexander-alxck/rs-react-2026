@@ -1,6 +1,6 @@
 import { createContext } from 'react';
 
-export type ThemeType = 'dark' | 'light' | 'system';
+export type ThemeType = 'dark' | 'light';
 
 export type ThemeContextType = {
   theme: ThemeType;
