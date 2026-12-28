@@ -150,3 +150,41 @@
 - **Decision & justification:** The student chose persist — «насколько я знаю там есть заготовки для тестов».
 - **Concepts explained:** Persistence runs at store level. The Zustand testing guide provides a store reset example for Vitest. Restoring saved items requires a separate check.
 - **TODO:** Check cart quantities after a reload and after removing the last item.
+
+## 2026-12-28 — Theme context scope
+
+- **Did:** Discussed access to the theme throughout the component tree.
+- **Options considered:** Context consumers and Zustand selectors. Reading: Understanding Context API in docs/context-api.md.
+- **Decision & justification:** The student described wrapping the app so every descendant can access the theme.
+- **Concepts explained:** Descendants can access the provider value. Components reading that context subscribe to its changes.
+- **TODO:** Compare update behavior and frequency for the theme and cart.
+
+## 2026-12-28 — Context vs store rationale (Feature 6)
+
+- **Did:** Recorded the student's rationale for theme and cart state.
+- **Options considered:** React Context and Zustand selectors. Compared access across the component tree and subscriptions to individual fields.
+- **Decision & justification:** Context makes the theme available throughout the app and updates components that read it when it changes. For the cart, Zustand lets each component subscribe to just the values it needs — «выбирать только те переменные которые нужны для текущей компоненты».
+- **Concepts explained:** A context value change triggers updates for its consumers. The catalog can select the stable addProduct action independently of cart quantities.
+- **TODO:** Implement the light/dark theme switch and verify it affects both the catalog and cart.
+
+## 2026-12-28 — Theme state ownership
+
+- **Did:** Identified where the theme state and setter will live.
+- **Options considered:** Local switcher state or a shared provider above App.
+- **Decision & justification:** The student chose ThemeProvider so descendants can access the shared theme and setter.
+- **Concepts explained:** The context fallback is created at module scope. The live setter becomes available when the provider renders.
+- **TODO:** Align the context type and fallback with the provider value.
+
+## 2026-12-28 — Missing theme provider
+
+- **Did:** Defined the expected behavior outside ThemeProvider.
+- **Options considered:** A fallback object with a placeholder setter or a custom hook checking the nullable context.
+- **Decision & justification:** The student wants a missing provider to surface immediately — «получить ошибку».
+- **Concepts explained:** Throwing on null lets TypeScript narrow the hook's return type.
+- **TODO:** Implement useTheme and consume it in ThemeSwitcher.
+
+## 2026-12-29 — Theme switcher checkpoint
+
+- **Did:** Verified that the provider and switcher compile. The starter test renders App without ThemeProvider and triggers the missing-context error.
+- **Decision & justification:** The student chose ThemeProvider for the effect with [theme] as its dependency. The provider owns the theme state.
+- **TODO:** Connect the CSS variables to the active theme and update the starter test.

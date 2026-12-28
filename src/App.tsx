@@ -1,4 +1,5 @@
 import { Cart } from './components/Cart';
+import { ThemeSwitcher } from './components/ThemeSwitcher';
 import { useCartStore } from './stores/cart-store';
 import { useCatalogStore } from './stores/catalog-store';
 
@@ -16,6 +17,7 @@ export function App() {
 
   return (
     <main>
+      <ThemeSwitcher />
       {products.map((product) => (
         <div key={product.id} className="product">
           {product.price}byn {product.title}
