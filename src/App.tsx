@@ -1,3 +1,7 @@
+import { Cart } from './components/Cart';
+import { useCartStore } from './stores/cart-store';
+import { useCatalogStore } from './stores/catalog-store';
+
 /**
  * Placeholder starting point.
  *
@@ -7,14 +11,18 @@
  * record each decision in CHANGELOG.md.
  */
 export function App() {
+  const addProduct = useCartStore((state) => state.addProduct);
+  const products = useCatalogStore((state) => state.products);
+
   return (
     <main>
-      <h1>Mini-shop — start here</h1>
-      <p>
-        Open <code>docs/TASK.md</code> for the requirements, then work through them with your AI
-        assistant as a coach (see <code>AGENTS.md</code>). Log every decision in{' '}
-        <code>CHANGELOG.md</code>.
-      </p>
+      {products.map((product) => (
+        <div key={product.id} className="product">
+          {product.price}byn {product.title}
+          <button onClick={() => addProduct(product.id)}>Добавить</button>
+        </div>
+      ))}
+      <Cart products={products} />
     </main>
   );
 }

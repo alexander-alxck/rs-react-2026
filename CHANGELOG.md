@@ -1,1 +1,152 @@
 # Decision log — Mini-shop (Task 3)
+
+## 2026-12-22 — State library choice
+
+- **Did:** Created the Task 3 working branch from state-management, prepared the starter dependencies and installed Zustand 5.1.0.
+- **Verification:** Build, lint, formatting, starter unit test and starter E2E test passed. Installed the required Playwright Chromium browser.
+- **Options considered:** Redux Toolkit and Zustand. Criteria included store structure and setup, selective subscriptions, immutable updates, persistence, testing and the Task 4 query-library pairing. Reading: `docs/state-management.md`, Theory and Questions to weigh.
+- **Decision & justification:** Zustand — «проще настройка, меньше кода».
+- **Concepts explained:** Selective subscriptions, and the later pairing of Redux Toolkit with RTK Query or Zustand with TanStack Query.
+- **TODO:** Sketch the product and cart state, actions and selectors. Context vs store, persistence, router, unit testing and E2E scope remain unresolved (not student's call) because those decision points have yet to be reached.
+
+## 2026-12-22 — Cart item structure
+
+- **Did:** Continued planning the cart state.
+- **Options considered:** Product ID and quantity, or product data and quantity. Criteria included data duplication, price changes and restoration after reload. Reading: `docs/state-management.md`, Zustand Path.
+- **Decision & justification:** Declined by student — «не знаю, давай делать сразу». The cart item structure is still undecided; justification remains open.
+- **TODO:** Revisit the choice with a concrete example before implementing the cart store.
+
+> **2026-12-22 — Note:** The student asked to start implementation before choosing the cart item structure; continued coaching through a practical example.
+
+## 2026-12-24 — Cart item structure follow-up
+
+- **Did:** Compared the two models using a catalog price change.
+- **Options considered:** Product ID and quantity, or a copy of the product data and quantity. Reading: `docs/state-management.md`, Zustand Path.
+- **Decision & justification:** The student chose product data and quantity and would «обновить объект корзины» when the catalog price changes. The reason for keeping a copy is pending.
+- **Concepts explained:** A copied price stays the same until the cart entry is updated.
+- **TODO:** Clarify why to keep a copy and when to refresh it before implementing the cart store.
+
+## 2026-12-24 — Cart item rationale
+
+- **Did:** Recorded the reason for keeping product data and quantity in the cart entry.
+- **Options considered:** Referencing a product by ID or keeping its data in the cart. See `docs/state-management.md`, Zustand Path.
+- **Decision & justification:** Keep product data and quantity for «быстрый доступ к цене». The student also mentioned a user ID, which is not required by the task.
+- **Concepts explained:** Keeping the price on the cart entry lets the cart read it directly. The product ID identifies which catalog item to match when refreshing the copy.
+- **TODO:** Draft the cart item type and decide when to refresh copied product data.
+
+## 2026-12-25 — Catalog and cart composition review
+
+- **Did:** Reviewed the one-product prototype and its Zustand subscription.
+- **Options considered:** A single store with catalog and cart sections, or separate catalog and cart stores. Criteria: ownership of catalog data, coordinating price updates, selective subscriptions and cart-only persistence. See `docs/state-management.md`, Zustand Path and Questions to weigh.
+- **Decision & justification:** Unresolved (not student's call) — the store layout options were just presented.
+- **Concepts explained:** A global count cannot identify individual cart entries. Zustand selectors let components subscribe to specific parts of state.
+- **Skills used:** /composition-review
+- **TODO:** Choose the store layout and try adding two different products independently.
+
+## 2026-12-25 — Store layout follow-up
+
+- **Did:** Compared state ownership using a catalog price refresh and cart-only persistence.
+- **Options considered:** A shared store with separate catalog and cart sections or separate stores. See `docs/state-management.md`, Zustand Path.
+- **Decision & justification:** Declined by student — asked the coach which layout is better for the application. Choice and justification remain open.
+- **TODO:** Choose a layout based on how catalog and cart updates should be coordinated.
+
+## 2026-12-25 — Separate catalog and cart stores
+
+- **Did:** Recorded the store layout for the catalog and cart.
+- **Options considered:** A shared Zustand store with separate sections or two Zustand stores. Compared data ownership, price refresh and cart-only persistence. See `docs/state-management.md`, Zustand Path.
+- **Decision & justification:** Two separate stores — «они связаны но независимы».
+- **Concepts explained:** The add-to-cart action is the point where a selected catalog product is passed to the cart.
+- **TODO:** Try adding two demo products independently. Decide how to coordinate catalog price refreshes when adding that behavior.
+
+## 2026-12-26 — Cart store review
+
+- **Did:** Reviewed `addProduct` in isolation. TypeScript rejected the updater because it returns `void`. A runtime check confirmed that the first add mutated the previous state and replaced the store state with `undefined`.
+- **Concepts explained:** Zustand updaters return a state update. Cart item lookup must compare the stored product ID with the incoming product ID. See `docs/state-management.md`, Zustand Path → Updating State.
+- **Skills used:** /state-review
+- **TODO:** Review immutable updates and verify that adding two different products and adding the same product twice affect the expected entries.
+
+## 2026-12-26 — Cart updater follow-up
+
+- **Did:** Rechecked `addProduct` after the product ID comparison was corrected. TypeScript still rejects both return branches. The first add replaces the store with a number, and the repeat add mutates the previous entry.
+- **Concepts explained:** `push` returns a length. A Zustand updater needs a partial state object with the `products` key, and every entry in that array needs the same shape.
+- **Skills used:** /state-review
+- **TODO:** Fix and verify the first-add branch, then verify the repeat-add branch preserves the previous state.
+
+## 2026-12-26 — Cart updater reference check
+
+- **Did:** Verified that adding a mug twice and a plate once produces counts of 2 and 1. The earlier snapshot still changes from 1 to 2 on repeat add because both arrays share the entry object.
+- **Concepts explained:** `slice()` makes a shallow array copy. Updating an entry immutably also requires a new entry object.
+- **Skills used:** /state-review
+- **TODO:** Verify that repeat add preserves the previous entry count.
+
+## 2026-12-26 — Immutable cart update verified
+
+- **Did:** Verified that adding a mug twice and a plate once produces counts of 2 and 1. The previous mug entry still has count 1, and the updated entry is a new object.
+- **Skills used:** /state-review
+- **TODO:** Connect the cart view to the store when resuming work on the UI.
+
+## 2026-12-26 — Cart ID model debugging
+
+- **Did:** Reviewed the student's change to ID and quantity entries. The build reports a mismatch between the `productsCount` field and the old `products` key in the updater.
+- **Decision & justification:** The student switched the implementation to `{ id, count }`. The rationale is still pending.
+- **Concepts explained:** The declared state key, reads in an updater and its returned partial state must agree.
+- **Skills used:** /debug-coach
+- **Verification:** After the student aligned the state keys, the build passed. An isolated store check confirmed counts of 2 and 1 for two different IDs and preserved the previous count of 1.
+- **TODO:** Correct the property used for the displayed price.
+
+## 2026-12-27 — Zustand self-check
+
+- **Did:** Completed four questions on Zustand and clarified the rationale for the cart model introduced on 2026-12-26.
+- **Options considered:** Keeping product data in each entry or resolving IDs against the catalog. Compared data ownership, access to the catalog and lookup cost.
+- **Decision & justification:** Store `{ id, count }` in the cart — «чтобы оставался один источник истины для product». The student identified the cost of looking up each product by ID as the catalog grows.
+- **Concepts explained:** Shallow merging, immutable array updates, selector subscriptions and the cost of repeated array searches.
+- **Skills used:** /quiz-me
+- **TODO:** Revisit selective subscriptions and how a stable action reference affects rendering.
+
+## 2026-12-27 — Catalog access in Cart
+
+- **Options considered:** Select products in App and pass them as a prop, or select them directly in Cart. Compared subscription scope and test setup using Selective subscriptions in `docs/state-management.md`.
+- **Skills used:** /options
+- **Decision & justification:** The student leans toward passing products through App based on render behavior — «наверное в большей степени зависит от рендеров, значит передавать через app логичнее».
+- **Concepts explained:** App subscribes to the whole cart store. Adding an item triggers an App render even when the catalog reference stays the same.
+- **TODO:** Trace which components need to subscribe to quantity changes.
+
+## 2026-12-28 — Cart quantity subscription
+
+- **Did:** Traced how App passes quantities to Cart.
+- **Options considered:** Read quantities in App or subscribe in Cart. See Selective subscriptions in `docs/state-management.md`.
+- **Decision & justification:** Asked whether App needs a quantity subscription when only Cart displays quantities, the student answered «не нужно».
+- **Concepts explained:** Destructuring the hook result still subscribes to the whole store.
+- **TODO:** Check which components render on a quantity change.
+
+## 2026-12-28 — Cart totals
+
+- **Did:** Discussed the inputs for the cart summary.
+- **Options considered:** Store totals as fields or derive them from quantities and catalog prices. See Choosing the State Structure in `docs/state-management.md`.
+- **Decision & justification:** The student proposed storing both totals in cart state because «они относятся к корзине».
+- **Concepts explained:** Total quantity depends on cart entries. Total price also depends on the catalog.
+- **TODO:** Trace how a catalog price change would affect the stored total.
+
+## 2026-12-28 — Derive totals in Cart
+
+- **Did:** Revisited the earlier proposal to store totals after tracing a price change.
+- **Options considered:** Store totals in cart state or calculate them during render. See Choosing the State Structure in `docs/state-management.md`.
+- **Decision & justification:** Calculate totalPrice and totalCount during Cart renders for now — «потому что больше они нигде не нужны, пока что».
+- **Concepts explained:** Derived values can be recalculated from the current quantities and prices when Cart renders.
+- **TODO:** Display and check both totals for an empty cart and repeated items.
+
+## 2026-12-28 — Reuse cart item lookups
+
+- **Did:** Verified totals for an empty cart, repeated additions and a decrement. Identified two catalog searches per cart entry.
+- **Options considered:** Look up products separately during rendering and summation, or share a derived array.
+- **Decision & justification:** To avoid repeating the lookup, the student proposed «создать новый массив где связаны по id counts и product».
+- **Concepts explained:** A derived array can supply both the price calculation and rendered rows.
+- **TODO:** Handle a missing catalog ID and check the totals again.
+
+## 2026-12-28 — Cart persistence
+
+- **Did:** Discussed where persistence runs and how to verify restoration.
+- **Options considered:** Zustand persist, a store subscription or a custom hook. Compared storage ownership, restoration and testing. Reading: Zustand Path and Testing in docs/state-management.md.
+- **Decision & justification:** The student chose persist — «насколько я знаю там есть заготовки для тестов».
+- **Concepts explained:** Persistence runs at store level. The Zustand testing guide provides a store reset example for Vitest. Restoring saved items requires a separate check.
+- **TODO:** Check cart quantities after a reload and after removing the last item.
