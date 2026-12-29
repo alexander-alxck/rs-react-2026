@@ -248,3 +248,11 @@
 - **Options considered:** Route-specific cart or a shared parent with an Outlet for the changing content.
 - **Decision & justification:** The student chose Outlet to keep the cart visible while navigating, as planned earlier.
 - **TODO:** Verify the shared view and direct visits after deployment. Unit and E2E strategy remain unresolved (not student's call) — those decisions have not been reached.
+
+## 2026-12-29 — Shared cart verification
+
+- **Did:** The student moved Cart into Layout. Verified one mug and a total of 12 BYN on both routes, after reload and on return to the catalog.
+- **Options considered:** Rendering a second Cart, removing the route, or matching /cart with an empty outlet.
+- **Decision & justification:** Keep the cart visible while only the catalog disappears on /cart.
+- **Concepts explained:** Matching a child route with a null element still renders its parent layout.
+- **TODO:** Decide how to cover store actions and component behavior.

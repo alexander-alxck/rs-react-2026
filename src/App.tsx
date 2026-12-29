@@ -1,9 +1,7 @@
 import { Route, Routes } from 'react-router';
-import { Cart } from './components/Cart';
 import { Catalog } from './components/Catalog';
-import { ThemeSwitcher } from './components/ThemeSwitcher';
+import { Layout } from './components/Layout';
 import { useCatalogStore } from './stores/catalog-store';
-import { Navigation } from './components/Navigation';
 
 /**
  * Placeholder starting point.
@@ -17,13 +15,11 @@ export function App() {
   const products = useCatalogStore((state) => state.products);
 
   return (
-    <main>
-      <ThemeSwitcher />
-      <Navigation />
-      <Routes>
+    <Routes>
+      <Route element={<Layout products={products} />}>
         <Route path="/" element={<Catalog products={products} />} />
-        <Route path="/cart" element={<Cart products={products} />} />
-      </Routes>
-    </main>
+        <Route path="/cart" element={null} />
+      </Route>
+    </Routes>
   );
 }
