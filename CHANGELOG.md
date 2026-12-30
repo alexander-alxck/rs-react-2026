@@ -288,3 +288,11 @@
 - **Decision & justification:** The student kept the common providers in beforeEach via initApp and extracted addTwoCups. All current App tests need the providers.
 - **Concepts explained:** Awaiting asynchronous clicks, typing the user session and distinguishing the cart entry from the same product in the catalog.
 - **TODO:** Cover the store and theme separately. E2E scope remains unresolved (not student's call) pending discussion.
+
+## 2026-12-31 — Cart store tests
+
+- **Did:** Verified seven Zustand tests grouped by action, including an unknown ID, decrementing the last unit and removing one of two products.
+- **Options considered:** Exercise actions through App or call them directly via getState(). Compared rendered totals and the contents of productsCount.
+- **Decision & justification:** The student kept UI tests for rendered results and added direct state checks. The reason for the additional store suite was not separately discussed.
+- **Concepts explained:** Reading fresh snapshots after actions, comparing arrays by value and sharing beforeEach across suites.
+- **TODO:** Cover the theme and discuss Playwright journeys and isolation.

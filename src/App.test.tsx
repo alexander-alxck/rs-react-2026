@@ -28,7 +28,7 @@ const initApp = () => {
 };
 
 describe('App', () => {
-  beforeEach(() => initApp());
+  beforeEach(initApp);
 
   it('renders the starting heading', () => {
     expect(screen.getByRole('heading', { name: /mini shop/iu })).toBeInTheDocument();
