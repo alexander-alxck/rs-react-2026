@@ -296,3 +296,11 @@
 - **Decision & justification:** The student kept UI tests for rendered results and added direct state checks. The reason for the additional store suite was not separately discussed.
 - **Concepts explained:** Reading fresh snapshots after actions, comparing arrays by value and sharing beforeEach across suites.
 - **TODO:** Cover the theme and discuss Playwright journeys and isolation.
+
+## 2026-12-31 — Theme interaction test
+
+- **Did:** Verified the default dark theme and the change to light on the root element after selecting Light.
+- **Options considered:** Exercise useTheme with renderHook or interact with the select in ThemeSwitcher. See docs/README.md, Unit testing strategy.
+- **Decision & justification:** ThemeSwitcher — «чтобы протестировать пользовательский сценарий, что происходит по клику».
+- **Concepts explained:** Selecting an option and checking the effect of the theme change.
+- **TODO:** Decide Playwright scenarios and test isolation.
