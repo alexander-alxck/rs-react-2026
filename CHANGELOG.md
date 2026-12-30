@@ -256,3 +256,35 @@
 - **Decision & justification:** Keep the cart visible while only the catalog disappears on /cart.
 - **Concepts explained:** Matching a child route with a null element still renders its parent layout.
 - **TODO:** Decide how to cover store actions and component behavior.
+
+## 2026-12-29 — Testing product addition
+
+- **Did:** Chose the first scenario for App.test.tsx.
+- **Options considered:** Call the Zustand action directly or click through the rendered app and check the visible result. See docs/README.md, Unit testing strategy.
+- **Decision & justification:** Start with the rendered app — «первый способ не проверяет отрендеренный результат на странице».
+- **Concepts explained:** A direct store test checks state transitions. A component integration test also exercises the event handler and UI updates.
+- **TODO:** Write the interaction test. Separate store and theme tests and E2E scope remain open.
+
+## 2026-12-30 — Cart test isolation
+
+- **Did:** Verified the single-mug interaction test and discussed resetting the cart between tests.
+- **Options considered:** Reset in beforeEach or afterEach. See docs/README.md, Unit testing strategy.
+- **Decision & justification:** The student chose beforeEach. Reason pending clarification.
+- **Concepts explained:** Clearing localStorage leaves the existing Zustand store in memory.
+- **TODO:** Confirm the reason and verify that adding two mugs gives 24 BYN independently of test order.
+
+## 2026-12-30 — Shared App render
+
+- **Did:** The student moved rendering into beforeEach after resetting the store. All three tests passed.
+- **Options considered:** A renderApp helper or a shared beforeEach, considering different initial routes.
+- **Decision & justification:** Student chose beforeEach — «ни один тест не может обойтись без провайдеров, иначе будут падать с ошибками» (App tests).
+- **Concepts explained:** Shared setup and per-test route configuration.
+- **TODO:** Address regexp warnings and check exact totals.
+
+## 2026-12-30 — Cart interaction tests
+
+- **Did:** Verified all five App tests, including adding two mugs, decreasing the quantity and removing a mug. Coverage thresholds and lint passed.
+- **Options considered:** Inline setup and clicks or shared helpers for repeated interactions.
+- **Decision & justification:** The student kept the common providers in beforeEach via initApp and extracted addTwoCups. All current App tests need the providers.
+- **Concepts explained:** Awaiting asynchronous clicks, typing the user session and distinguishing the cart entry from the same product in the catalog.
+- **TODO:** Cover the store and theme separately. E2E scope remains unresolved (not student's call) pending discussion.
