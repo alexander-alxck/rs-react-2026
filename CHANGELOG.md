@@ -304,3 +304,11 @@
 - **Decision & justification:** ThemeSwitcher — «чтобы протестировать пользовательский сценарий, что происходит по клику».
 - **Concepts explained:** Selecting an option and checking the effect of the theme change.
 - **TODO:** Decide Playwright scenarios and test isolation.
+
+## 2026-12-31 — Playwright test structure
+
+- **Did:** Implemented ShopPage and verified six Chromium scenarios covering the heading, adding a mug, changing quantity, navigation and reload, default theme and theme switching.
+- **Options considered:** Inline locators or a page object. Compared repetition, number of actions and maintenance cost. See docs/README.md, E2E scope & structure.
+- **Decision & justification:** Page Object Model — «у нас мало действий и они часто повторяются».
+- **Concepts explained:** Reload preserves localStorage within one browser context. Each new test starts with isolated storage.
+- **TODO:** Verify the deployed build and update the PR.
