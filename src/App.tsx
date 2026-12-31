@@ -1,3 +1,8 @@
+import { Route, Routes } from 'react-router';
+import { Catalog } from './components/Catalog';
+import { Layout } from './components/Layout';
+import { useCatalogStore } from './stores/catalog-store';
+
 /**
  * Placeholder starting point.
  *
@@ -7,14 +12,14 @@
  * record each decision in CHANGELOG.md.
  */
 export function App() {
+  const products = useCatalogStore((state) => state.products);
+
   return (
-    <main>
-      <h1>Mini-shop — start here</h1>
-      <p>
-        Open <code>docs/TASK.md</code> for the requirements, then work through them with your AI
-        assistant as a coach (see <code>AGENTS.md</code>). Log every decision in{' '}
-        <code>CHANGELOG.md</code>.
-      </p>
-    </main>
+    <Routes>
+      <Route element={<Layout products={products} />}>
+        <Route path="/" element={<Catalog products={products} />} />
+        <Route path="/cart" element={null} />
+      </Route>
+    </Routes>
   );
 }
